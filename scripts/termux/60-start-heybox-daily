@@ -1,0 +1,22 @@
+#!/data/data/com.termux/files/usr/bin/sh
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+BIN="$PREFIX/bin"
+HOME_DIR="${HOME:-/data/data/com.termux/files/home}"
+APP="${HEYBOX_APP:-$HOME_DIR/heybox-daily}"
+STATE="${HEYBOX_STATE_DIR:-$HOME_DIR/.local/state/heybox-daily}"
+PID="$STATE/scheduler.pid"
+
+"$BIN/mkdir" -p "$STATE"
+p=$("$BIN/cat" "$PID" 2>/dev/null)
+case "$p" in
+  ''|*[!0-9]*) ;;
+  *)
+    if "$BIN/kill" -0 "$p" 2>/dev/null && "$BIN/tr" '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | "$BIN/grep" -Fq scheduler.mjs; then
+      exit 0
+    fi
+    ;;
+esac
+
+"$BIN/termux-wake-lock" >/dev/null 2>&1 || true
+nohup "$BIN/node" "$APP/scripts/termux/scheduler.mjs" >> "$STATE/scheduler.log" 2>&1 < /dev/null &
+printf '%s\n' "$!" > "$PID"

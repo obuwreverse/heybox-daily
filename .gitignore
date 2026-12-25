@@ -8,6 +8,8 @@ signer/target/
 .DS_Store
 __pycache__/
 .env
+.login-pending.json
+.local-state/
 .dev.vars
 .dev.vars.*
 !.dev.vars.example

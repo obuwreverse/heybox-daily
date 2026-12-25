@@ -45,4 +45,5 @@ export async function runSmsLogin(options: LoginOptions) {
   if (!authenticated) throw new Error('登录未完成，原配置已保留');
   saveConfig(authenticated, options.file);
   log('登录成功，账号配置已保存');
+  return authenticated;
 }
