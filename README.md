@@ -5,10 +5,37 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
 </p>
 <p align="center">
+  <a href="#本分支说明termux--gotify">Termux 部署</a> ·
   <a href="#自部署">自部署</a> ·
   <a href="docs/usage.md">使用说明</a> ·
   <a href="https://github.com/Cansiny0320/heybox-daily/issues">问题反馈</a>
 </p>
+
+## 本分支说明（Termux + Gotify）
+
+本分支（`termux`）基于上游 [Cansiny0320/heybox-daily](https://github.com/Cansiny0320/heybox-daily) 维护（`main` 分支保持与上游同步），额外增加了面向 **Android Termux 无 Docker 运行** 的适配与推送能力：
+
+- **Gotify 推送通知**（`src/notify.ts`）：签到成功/失败、登录过期提醒、短信登录结果自动推送；通过项目根目录 `.env` 配置（变量说明见 [`.env.example`](.env.example)），未配置时不启用，推送失败不影响任务本身。
+- **Termux 纯 Node 调度脚本**（[`scripts/termux/`](scripts/termux/README.md)）：
+  - `scheduler.mjs`：每日北京时间 `06:00` + 随机 `5~10 分钟` 抖动自动执行；
+  - `run-locked.mjs`：PID 锁防重入；
+  - `login-begin.mjs` / `login-verify.mjs`：两步非交互短信登录（适合 SSH 远程操作）；
+  - `run-now.sh` / `check-now.sh` / `60-start-heybox-daily`：手动运行与 Termux:Boot 开机自启脚本。
+
+快速上手（Node >= 24）：
+
+```bash
+git clone -b termux https://github.com/obuwreverse/heybox-daily.git
+cd heybox-daily
+pnpm install && pnpm build
+cp .env.example .env   # 可选：填写 GOTIFY_URL 与 GOTIFY_TOKEN
+node dist/cli.js login # 或使用 scripts/termux/login-begin.mjs 两步登录
+sh scripts/termux/run-now.sh
+```
+
+完整 Termux 部署、环境变量与开机自启步骤见 [scripts/termux/README.md](scripts/termux/README.md)。下文为原项目文档：
+
+---
 
 ## 在线使用
 
